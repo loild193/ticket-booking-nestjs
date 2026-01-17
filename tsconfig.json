@@ -1,0 +1,34 @@
+{
+    "compilerOptions": {
+        "module": "commonjs",
+        "declaration": true,
+        "removeComments": true,
+        "emitDecoratorMetadata": true,
+        "experimentalDecorators": true,
+        "allowSyntheticDefaultImports": true,
+        "target": "ES2021",
+        "sourceMap": true,
+        "outDir": "./dist",
+        "baseUrl": "." /* Base directory to resolve non-absolute module names. */,
+        "paths": {
+            /* A series of entries which re-map imports to lookup locations relative to the 'baseUrl'. */
+            "~/*": ["./src/*"]
+        },
+        "rootDirs": [
+            "src"
+        ] /* List of root folders whose combined content represents the structure of the project at runtime. */,
+        "incremental": true,
+        "skipLibCheck": true,
+        "strictNullChecks": true,
+        "noImplicitAny": false,
+        "strictBindCallApply": false,
+        "forceConsistentCasingInFileNames": false,
+        "noFallthroughCasesInSwitch": false,
+        "esModuleInterop": true
+    },
+    "watchOptions": {
+        "watchFile": "fixedPollingInterval",
+        "watchDirectory": "fixedPollingInterval",
+        "excludeDirectories": ["**/node_modules", "dist"]
+    }
+}

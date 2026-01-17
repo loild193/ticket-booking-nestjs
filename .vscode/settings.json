@@ -1,0 +1,9 @@
+{
+    "markdown.extension.toc.levels": "2..6",
+    "markdown.extension.orderedList.autoRenumber": false,
+    "typescript.preferences.importModuleSpecifier": "non-relative",
+    "editor.codeActionsOnSave": {
+        "source.organizeImports": "always"
+    },
+    "editor.formatOnSave": true
+}
