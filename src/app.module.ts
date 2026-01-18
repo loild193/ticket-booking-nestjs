@@ -1,44 +1,50 @@
-import path from 'path'
 import { Module } from '@nestjs/common'
 import { ConfigModule, ConfigService } from '@nestjs/config'
 import { MongooseModule } from '@nestjs/mongoose'
+import { ScheduleModule } from '@nestjs/schedule'
 import { TypeOrmModule } from '@nestjs/typeorm'
-import { HomeModule } from '~/home/home.module'
 import { HeaderResolver, I18nModule } from 'nestjs-i18n'
+import path from 'path'
 import { DataSource, DataSourceOptions } from 'typeorm'
-import { AuthModule } from '~/auth/auth.module'
-import authConfig from '~/auth/config/auth.config'
 import { AuthAppleModule } from '~/auth-apple/auth-apple.module'
 import appleConfig from '~/auth-apple/config/apple.config'
 import { AuthFacebookModule } from '~/auth-facebook/auth-facebook.module'
 import facebookConfig from '~/auth-facebook/config/facebook.config'
 import { AuthGoogleModule } from '~/auth-google/auth-google.module'
 import googleConfig from '~/auth-google/config/google.config'
+import { AuthModule } from '~/auth/auth.module'
+import authConfig from '~/auth/config/auth.config'
 import appConfig from '~/config/app.config'
 import { AllConfigType } from '~/config/config.type'
 import { DatabaseConfig } from '~/database/config/database-config.type'
 import databaseConfig from '~/database/config/database.config'
 import { MongooseConfigService } from '~/database/mongoose-config.service'
 import { TypeOrmConfigService } from '~/database/typeorm-config.service'
+import { EventsModule } from '~/events/events.module'
 import fileConfig from '~/files/config/file.config'
 import { FilesModule } from '~/files/files.module'
+import { HomeModule } from '~/home/home.module'
 import mailConfig from '~/mail/config/mail.config'
 import { MailModule } from '~/mail/mail.module'
 import { MailerModule } from '~/mailer/mailer.module'
+import { OrdersModule } from '~/orders/orders.module'
+import { RedisModule } from '~/redis/redis.module'
 import { SessionModule } from '~/session/session.module'
+import { StripeModule } from '~/stripe/stripe.module'
+import { TicketsModule } from '~/tickets/tickets.module'
 import { UsersModule } from '~/users/users.module'
 
 // <database-block>
 const infrastructureDatabaseModule = (databaseConfig() as DatabaseConfig).isDocumentDatabase
     ? MongooseModule.forRootAsync({
-          useClass: MongooseConfigService,
-      })
+        useClass: MongooseConfigService,
+    })
     : TypeOrmModule.forRootAsync({
-          useClass: TypeOrmConfigService,
-          dataSourceFactory: async (options: DataSourceOptions) => {
-              return new DataSource(options).initialize()
-          },
-      })
+        useClass: TypeOrmConfigService,
+        dataSourceFactory: async (options: DataSourceOptions) => {
+            return new DataSource(options).initialize()
+        },
+    })
 // </database-block>
 
 @Module({
@@ -94,6 +100,12 @@ const infrastructureDatabaseModule = (databaseConfig() as DatabaseConfig).isDocu
         MailModule,
         MailerModule,
         HomeModule,
+        RedisModule,
+        StripeModule,
+        EventsModule,
+        TicketsModule,
+        OrdersModule,
+        ScheduleModule.forRoot(),
     ],
 })
-export class AppModule {}
+export class AppModule { }
