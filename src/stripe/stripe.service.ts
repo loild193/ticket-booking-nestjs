@@ -15,4 +15,16 @@ export class StripeService {
     get client() {
         return this.stripe;
     }
+
+    async createPaymentIntent(amount: number, currency: string): Promise<Stripe.PaymentIntent> {
+        return this.stripe.paymentIntents.create({
+            amount,
+            currency,
+        });
+    }
+
+    constructEventFromPayload(signature: string, payload: Buffer): Stripe.Event {
+        const webhookSecret = this.configService.getOrThrow('STRIPE_WEBHOOK_SECRET');
+        return this.stripe.webhooks.constructEvent(payload, signature, webhookSecret);
+    }
 }

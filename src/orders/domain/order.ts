@@ -23,6 +23,12 @@ export class Order {
     status: OrderStatusEnum
 
     @ApiProperty({
+        type: String,
+        required: false,
+    })
+    paymentIntentId?: string
+
+    @ApiProperty({
         type: Date,
     })
     createdAt: Date

@@ -20,4 +20,6 @@ export abstract class OrderRepository {
     abstract update(id: Order['id'], payload: Partial<Order>): Promise<Order>
 
     abstract findExpiredPendingOrders(expirationDate: Date): Promise<Order[]>
+
+    abstract findByPaymentIntentId(paymentIntentId: string): Promise<NullableType<Order>>
 }

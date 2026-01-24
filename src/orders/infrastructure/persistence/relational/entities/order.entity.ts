@@ -1,6 +1,3 @@
-import { Order } from '~/orders/domain/order'
-import { OrderStatusEnum } from '~/orders/enums/order-status.enum'
-import { TicketEntity } from '~/tickets/infrastructure/persistence/relational/entities/ticket.entity'
 import {
     Column,
     CreateDateColumn,
@@ -11,6 +8,9 @@ import {
     PrimaryGeneratedColumn,
     UpdateDateColumn,
 } from 'typeorm'
+import { Order } from '~/orders/domain/order'
+import { OrderStatusEnum } from '~/orders/enums/order-status.enum'
+import { TicketEntity } from '~/tickets/infrastructure/persistence/relational/entities/ticket.entity'
 import { UserEntity } from '~/users/infrastructure/persistence/relational/entities/user.entity'
 import { EntityRelationalHelper } from '~/utils/relational-entity-helper'
 
@@ -43,6 +43,9 @@ export class OrderEntity extends EntityRelationalHelper implements Order {
         default: OrderStatusEnum.Pending,
     })
     status: OrderStatusEnum
+
+    @Column({ nullable: true })
+    paymentIntentId?: string
 
     @CreateDateColumn()
     createdAt: Date

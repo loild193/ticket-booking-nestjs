@@ -8,6 +8,7 @@ export class OrderMapper {
         domainEntity.userId = raw.userId
         domainEntity.ticketId = raw.ticketId
         domainEntity.status = raw.status
+        domainEntity.paymentIntentId = raw.paymentIntentId
         domainEntity.createdAt = raw.createdAt
         domainEntity.updatedAt = raw.updatedAt
 
@@ -22,6 +23,7 @@ export class OrderMapper {
         persistenceEntity.userId = domainEntity.userId
         persistenceEntity.ticketId = domainEntity.ticketId
         persistenceEntity.status = domainEntity.status
+        persistenceEntity.paymentIntentId = domainEntity.paymentIntentId
         persistenceEntity.createdAt = domainEntity.createdAt
         persistenceEntity.updatedAt = domainEntity.updatedAt
 

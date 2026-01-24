@@ -19,7 +19,7 @@ export class OrdersService {
         private readonly ticketRepository: TicketRepository,
         private readonly redisService: RedisService,
         private readonly stripeService: StripeService,
-    ) {}
+    ) { }
 
     async create(userId: number, createOrderDto: CreateOrderDto): Promise<Order> {
         const lockKey = `ticket_lock:${createOrderDto.ticketId}`
@@ -101,20 +101,40 @@ export class OrdersService {
         }
     }
 
-    async purchase(id: number, userId: number): Promise<Order> {
+    async initiatePayment(id: number, userId: number): Promise<{ clientSecret: string }> {
         const order = await this.orderRepository.findById(id)
         if (!order) throw new BadRequestException('Order not found')
         if (order.userId !== userId) throw new BadRequestException('Not your order')
         if (order.status !== OrderStatusEnum.Pending) throw new BadRequestException('Order is not in pending state')
 
-        // Stripe integration (Mock or Real)
-        // const paymentIntent = await this.stripeService.client.paymentIntents.create({...});
-        // For this task, we assume purchase is successful immediately.
+        const ticket = await this.ticketRepository.findById(order.ticketId)
+        if (!ticket) throw new BadRequestException('Ticket not found')
 
-        // We update ticket to PURCHASED
+        const paymentIntent = await this.stripeService.createPaymentIntent(
+            ticket.price * 100,
+            'usd', // should be configurable
+        )
+
+        await this.orderRepository.update(order.id, {
+            paymentIntentId: paymentIntent.id,
+        })
+
+        return {
+            clientSecret: paymentIntent.client_secret as string,
+        }
+    }
+
+    async completeOrder(paymentIntentId: string): Promise<void> {
+        const order = await this.orderRepository.findByPaymentIntentId(paymentIntentId)
+        if (!order) {
+            this.logger.error(`Order not found for payment intent ${paymentIntentId}`)
+            return
+        }
+
+        if (order.status === OrderStatusEnum.Completed) return
+
+        await this.orderRepository.update(order.id, { status: OrderStatusEnum.Completed })
         await this.ticketRepository.update(order.ticketId, { status: TicketStatusEnum.Purchased })
-        // Update order to COMPLETED
-        return await this.orderRepository.update(order.id, { status: OrderStatusEnum.Completed })
     }
 
     @Cron(CronExpression.EVERY_MINUTE)

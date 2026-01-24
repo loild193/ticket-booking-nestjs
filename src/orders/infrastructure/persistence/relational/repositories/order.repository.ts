@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
+import { LessThan, Repository } from 'typeorm'
 import { Order } from '~/orders/domain/order'
 import { OrderStatusEnum } from '~/orders/enums/order-status.enum'
 import { OrderEntity } from '~/orders/infrastructure/persistence/relational/entities/order.entity'
 import { OrderMapper } from '~/orders/infrastructure/persistence/relational/mappers/order.mapper'
 import { OrderRepository } from '~/orders/infrastructure/persistence/relational/order.repository'
-import { LessThan, Repository } from 'typeorm'
 import { NullableType } from '~/utils/types/nullable.type'
 import { IPaginationOptions } from '~/utils/types/pagination-options'
 
@@ -14,7 +14,7 @@ export class OrderRelationalRepository implements OrderRepository {
     constructor(
         @InjectRepository(OrderEntity)
         private readonly orderRepository: Repository<OrderEntity>,
-    ) {}
+    ) { }
 
     async create(data: Order): Promise<Order> {
         const persistenceModel = OrderMapper.toPersistence(data)
@@ -93,5 +93,15 @@ export class OrderRelationalRepository implements OrderRepository {
             },
         })
         return entities.map((entity) => OrderMapper.toDomain(entity))
+    }
+
+    async findByPaymentIntentId(paymentIntentId: string): Promise<NullableType<Order>> {
+        const entity = await this.orderRepository.findOne({
+            where: {
+                paymentIntentId,
+            },
+        })
+
+        return entity ? OrderMapper.toDomain(entity) : null
     }
 }

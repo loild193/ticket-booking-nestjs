@@ -13,7 +13,7 @@ import { infinityPagination } from '~/utils/infinity-pagination'
     version: '1',
 })
 export class OrdersController {
-    constructor(private readonly ordersService: OrdersService) {}
+    constructor(private readonly ordersService: OrdersService) { }
 
     @ApiBearerAuth()
     @UseGuards(AuthGuard('jwt'))
@@ -68,7 +68,7 @@ export class OrdersController {
     @UseGuards(AuthGuard('jwt'))
     @Post(':id/purchase')
     @HttpCode(HttpStatus.OK)
-    async purchase(@Request() request, @Param('id') id: number): Promise<Order> {
-        return this.ordersService.purchase(id, request.user.id)
+    async purchase(@Request() request, @Param('id') id: number): Promise<{ clientSecret: string }> {
+        return this.ordersService.initiatePayment(id, request.user.id)
     }
 }
